@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿
+using System.IO;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -22,10 +23,10 @@ namespace DiakokJSON
         //"zsebpénz": 5000,
         //"telefonTípus": "android"
 
-        public Nev nev {  get; set; }
+        public Nev nev { get; set; }
         public String telefonszam { get; set; }
         public string emailcim { get; set; }
-        public int zsebpenz {  get; set; }
+        public int zsebpenz { get; set; }
         public String telefontipus { get; set; }
 
         public Diak(Nev nev, string telefonszam, string emailcim, int zsebpenz, string telefontipus)
@@ -47,25 +48,28 @@ namespace DiakokJSON
         {
             return vezeteknev + " " + keresztnev;
         }
+
         public Nev(string keresztnev, string vezeteknev)
         {
             this.keresztnev = keresztnev;
             this.vezeteknev = vezeteknev;
         }
     }
+
     public partial class MainWindow : Window
     {
         List<Diak> diakok = new List<Diak>();
+
         public MainWindow()
         {
             InitializeComponent();
+            dataGrid.ItemsSource = diakok;
         }
 
-        private void feldolgozas(object sender, RoutedEventArgs e, List<Diak>? diakok)
+        private void feldolgozas(object sender, RoutedEventArgs e)
         {
             string jsonfile = File.ReadAllText("diakok.json");
-            //MessageBox.Show(jsonfile);
-            diakok = JsonSerializer.Deserialize<List<Diak>>(jsonfile);
+            diakok = JsonSerializer.Deserialize<List<Diak>>(jsonfile) ?? new List<Diak>();
             dataGrid.ItemsSource = diakok;
         }
 
@@ -77,17 +81,61 @@ namespace DiakokJSON
                 Diak ujdiak = new Diak(nev, telefonSzam.Text, emailCim.Text, int.Parse(zsebPenz.Text), telefonTipus.Text);
                 diakok.Add(ujdiak);
                 dataGrid.Items.Refresh();
-                var options = new JsonSerializerOptions
-                {
-                    WriteIndented = true,
-                    Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
-                };
-                string fajlba = JsonSerializer.Serialize<List<Diak>>(diakok);
-                File.WriteAllText("diakok.json", fajlba);
+                Jsonkiiaras();
             }
-            catch (Exception ex) 
-            { 
+            catch (Exception ex)
+            {
                 MessageBox.Show(ex.Message, "Hiba", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void Jsonkiiaras()
+        {
+            var options = new JsonSerializerOptions
+            {
+                WriteIndented = true,
+                Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+            };
+            string fajlba = JsonSerializer.Serialize<List<Diak>>(diakok, options);
+            File.WriteAllText("diakok.json", fajlba);
+        }
+
+        private void Torles(object sender, RoutedEventArgs e)
+        {
+            if (dataGrid.SelectedItem is Diak)
+            {
+                diakok.Remove((Diak)dataGrid.SelectedItem);
+                dataGrid.Items.Refresh();
+                Jsonkiiaras();
+            }
+        }
+
+        private void Betoltes(object sender, RoutedEventArgs e)
+        {
+            if (dataGrid.SelectedItem is Diak)
+            {
+                Diak d = (Diak)dataGrid.SelectedItem;
+                vezetekNev.Text = d.nev.vezeteknev;
+                keresztNev.Text = d.nev.keresztnev;
+                telefonSzam.Text = d.telefonszam;
+                emailCim.Text = d.emailcim;
+                zsebPenz.Text = "" + d.zsebpenz;
+                telefonTipus.Text = d.telefontipus;
+            }
+        }
+
+        private void Modositas(object sender, RoutedEventArgs e)
+        {
+            if (dataGrid.SelectedItem is Diak)
+            {
+                Torles(sender, e);
+                HozzaAdas(sender, e);
+                vezetekNev.Text = "";
+                keresztNev.Text = "";
+                telefonSzam.Text = "";
+                emailCim.Text = "";
+                zsebPenz.Text = "";
+                telefonTipus.SelectedIndex = -1;
             }
         }
     }

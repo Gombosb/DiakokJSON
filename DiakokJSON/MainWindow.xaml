@@ -31,14 +31,16 @@
             
             <Label Content="Telefontípus"/>
             <ComboBox x:Name="telefonTipus">
-                <ComboBoxItem Content="Android"/>
-                <ComboBoxItem Content="Iphone"/>
-                <ComboBoxItem Content="Egyéb"/>
+                <ComboBoxItem Content="android"/>
+                <ComboBoxItem Content="iphone"/>
+                <ComboBoxItem Content="egyéb"/>
             </ComboBox>
             
             <Button Click="HozzaAdas" Content="Hozzáadás" Margin="5"/>
+            <Button Click="Torles" Content="Törlés" Margin="5"/>
+            <Button Click="Modositas" Content="Módosítás" Margin="5"/>
             
         </StackPanel>
-        <DataGrid x:Name="dataGrid" Grid.Column="1"/>
+        <DataGrid SelectionChanged="Betoltes" x:Name="dataGrid" Grid.Column="1"/>
     </Grid>
 </Window>
